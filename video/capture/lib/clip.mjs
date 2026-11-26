@@ -48,9 +48,11 @@ export class Clip {
     if (box) await this.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps });
   }
 
+  // The locator is re-resolved at each step, so a re-render in between does not break it.
   async click(locator) {
-    await locator.scrollIntoViewIfNeeded();
-    await this.moveTo(locator);
+    await locator.waitFor({ state: "visible", timeout: 30_000 });
+    await locator.scrollIntoViewIfNeeded().catch(() => {});
+    await this.moveTo(locator).catch(() => {});
     await this.pause(0.3);
     await locator.click();
   }
