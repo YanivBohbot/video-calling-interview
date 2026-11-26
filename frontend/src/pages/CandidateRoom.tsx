@@ -331,7 +331,7 @@ export const CandidateRoom: React.FC = () => {
                     </div>
                     {/* Kept mounted too: switching tabs must not erase the drawing. */}
                     <div className={activeTab === 'design' ? 'h-full' : 'hidden'}>
-                      <Whiteboard interviewId={id} ref={whiteboardRef} />
+                      <Whiteboard interviewId={id} active={activeTab === 'design'} ref={whiteboardRef} />
                     </div>
                   </div>
                   {aiOpened && !avatarSession && (

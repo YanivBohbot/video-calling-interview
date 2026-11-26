@@ -463,7 +463,7 @@ export const InterviewRoom: React.FC = () => {
                     </div>
                     {/* Kept mounted too: switching tabs must not erase the drawing. */}
                     <div className={activeTab === 'design' ? 'h-full' : 'hidden'}>
-                      <Whiteboard interviewId={id || 'default'} />
+                      <Whiteboard interviewId={id || 'default'} active={activeTab === 'design'} />
                     </div>
                   </div>
                   {isInterviewer && aiOpened && (
