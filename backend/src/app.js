@@ -47,9 +47,11 @@ export const createApp = (
   app.use(cors({ origin: config.clientUrl, credentials: true }));
   // Before body parsing, so a flood is rejected without reading bodies.
   app.use("/api", jsonRateLimit(apiRateLimit));
+  const authenticated = authenticate(auth.resolver);
   // The AI routes carry the candidate's whiteboard image (≤ 4 MB); everything else keeps
-  // the default 100 kB. A body parsed here is skipped by the global parser below.
-  app.use("/api/interviews/:id/ai", express.json({ limit: "5mb" }));
+  // the default 100 kB. Only an authenticated caller gets its large body read; a body
+  // parsed here is skipped by the global parser below.
+  app.use("/api/interviews/:id/ai", authenticated, express.json({ limit: "5mb" }));
   app.use(express.json());
 
   app.get("/health", (req, res) => {
@@ -58,7 +60,6 @@ export const createApp = (
 
   // Public: the demo-token endpoint. Everything else under /api needs a principal.
   if (routers.auth) app.use("/api/auth", jsonRateLimit(demoRateLimit), routers.auth);
-  const authenticated = authenticate(auth.resolver);
 
   for (const [name, path] of MOUNTS) {
     const router = routers[name];

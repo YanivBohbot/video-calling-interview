@@ -113,6 +113,15 @@ describe("/api/interviews/:id/ai", () => {
     expect(res.status).toBe(400);
   });
 
+  it("refuses an anonymous request to the AI routes before reading its (large) body", async () => {
+    const res = await request(app)
+      .post(`${AI}/sessions/s1/messages`)
+      .set(authAs(null))
+      .set("Content-Type", "application/json")
+      .send(`{"text": "${"A".repeat(300_000)}`); // malformed: a parsed body would answer 400
+    expect(res.status).toBe(401);
+  });
+
   it("keeps the 100 kB body limit outside the AI routes", async () => {
     const res = await request(app).post("/api/interviews").send({ notes: "x".repeat(200_000) });
     expect(res.status).toBe(413);

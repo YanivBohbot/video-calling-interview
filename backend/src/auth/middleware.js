@@ -1,6 +1,8 @@
 import { AppError, InternalError, UnauthorizedError } from "../shared/errors.js";
 
 const authenticateWith = (resolve) => async (req, res, next) => {
+  // Already resolved earlier in the chain (the AI routes authenticate before parsing).
+  if (req.principal) return next();
   try {
     const principal = await resolve(req);
     if (!principal) return next(new UnauthorizedError("Unauthorized"));

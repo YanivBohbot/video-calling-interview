@@ -27,6 +27,21 @@ describe('exportWhiteboard', () => {
     expect(toImageDataUrl).toHaveBeenCalledWith(['shape:a'], { format: 'png', background: true, scale: 0.5 });
   });
 
+  it('exports again smaller when the image is over the size cap', async () => {
+    const { editor, toImageDataUrl } = editorWith(['shape:a'], { w: 1600, h: 1000 });
+    toImageDataUrl
+      .mockResolvedValueOnce({ url: `data:image/png;base64,${'A'.repeat(4_000_000)}`, width: 1600, height: 1000 })
+      .mockResolvedValueOnce({ url: 'data:image/png;base64,SMALL', width: 800, height: 500 });
+    expect(await exportWhiteboard(editor)).toBe('data:image/png;base64,SMALL');
+    expect(toImageDataUrl).toHaveBeenLastCalledWith(['shape:a'], { format: 'png', background: true, scale: 0.5 });
+  });
+
+  it('gives up (null) rather than send an image the server would refuse', async () => {
+    const { editor, toImageDataUrl } = editorWith(['shape:a'], { w: 1600, h: 1000 });
+    toImageDataUrl.mockResolvedValue({ url: `data:image/png;base64,${'A'.repeat(4_000_000)}`, width: 1, height: 1 });
+    expect(await exportWhiteboard(editor)).toBeNull();
+  });
+
   it('never upscales a small drawing', async () => {
     const { editor, toImageDataUrl } = editorWith(['shape:a'], { w: 400, h: 300 });
     await exportWhiteboard(editor);
