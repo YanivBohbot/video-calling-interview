@@ -38,6 +38,8 @@ export const drawDiagram = async (clip, diagram, origin, { typeDelayMs = 35 } = 
     await page.mouse.up();
     if (action.label) {
       await page.keyboard.press("Enter");
+      // The label editor needs a moment: a key typed at once lands out of order.
+      await clip.pause(0.35);
       await page.keyboard.type(action.label, { delay: typeDelayMs });
       await page.keyboard.press("Escape");
     }

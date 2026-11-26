@@ -35,15 +35,15 @@ console.log(isValid("{[()]}"));`;
 const box = (id, label, x, y, w = 170, h = 70) => ({ id, label, x, y, w, h });
 export const DIAGRAM = {
   boxes: [
-    box("users", "Users", 40, 200, 120),
-    box("cdn", "CloudFront (CDN)", 230, 200),
-    box("alb", "ALB", 470, 200, 120),
-    box("api", "API service (ECS)", 660, 200),
-    box("redis", "ElastiCache (Redis)", 900, 60),
-    box("rds", "RDS PostgreSQL", 900, 200),
-    box("s3", "S3 (photos)", 900, 340),
-    box("sqs", "SQS", 660, 470, 120),
-    box("worker", "Thumbnail worker", 900, 470),
+    box("users", "Users", 20, 200, 110),
+    box("cdn", "CloudFront (CDN)", 175, 200, 165),
+    box("alb", "ALB", 390, 200, 100),
+    box("api", "API service (ECS)", 545, 200, 165),
+    box("redis", "ElastiCache (Redis)", 880, 50, 180),
+    box("rds", "RDS PostgreSQL", 880, 200, 180),
+    box("s3", "S3 (photos)", 880, 350, 180),
+    box("sqs", "SQS", 570, 480, 110),
+    box("worker", "Thumbnail worker", 880, 480, 180),
   ],
   arrows: [
     { from: "users", to: "cdn" },

@@ -25,7 +25,7 @@ export const room = async ({ browser, clip, state }) => {
   clip.mark("call");
 
   clip.mark("typing");
-  await typeCode(candidate, SNIPPET, { delayMs: 40 });
+  await typeCode(candidate, SNIPPET, { lineDelayMs: 600 });
   await clip.pause(2);
   clip.mark("typed");
 
