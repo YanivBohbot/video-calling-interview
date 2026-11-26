@@ -99,6 +99,25 @@ describe("/api/interviews/:id/ai", () => {
     expect(res.body).toEqual({ message: "Message limit reached" });
   });
 
+  it("passes the candidate's whiteboard to the agent, even when larger than 100 kB", async () => {
+    const whiteboard = `data:image/png;base64,${"A".repeat(300_000)}`;
+    const res = await request(app).post(`${AI}/sessions/s1/messages`).send({ text: "my design", code: "", language: "python", whiteboard });
+    expect(res.status).toBe(200);
+    expect(practiceInterviewer.streamTurn).toHaveBeenCalledWith(expect.objectContaining({ whiteboard }));
+  });
+
+  it("refuses a whiteboard that is not a PNG data URL", async () => {
+    const res = await request(app)
+      .post(`${AI}/sessions/s1/messages`)
+      .send({ text: "x", code: "", language: "python", whiteboard: "data:image/jpeg;base64,AA" });
+    expect(res.status).toBe(400);
+  });
+
+  it("keeps the 100 kB body limit outside the AI routes", async () => {
+    const res = await request(app).post("/api/interviews").send({ notes: "x".repeat(200_000) });
+    expect(res.status).toBe(413);
+  });
+
   it("validates the message body", async () => {
     const empty = await request(app).post(`${AI}/sessions/s1/messages`).send({ text: "", code: "", language: "python" });
     expect(empty.status).toBe(400);

@@ -6,6 +6,7 @@ import {
   createReadCandidateCodeTool,
   createEndSessionTool,
   createPresentQuestionTool,
+  createReadWhiteboardTool,
 } from "../../tools/index.js";
 import {
   turnLimits,
@@ -18,6 +19,7 @@ import { buildInterviewerPrompt, buildAvatarInterviewerPrompt, buildQuestionSwit
 import { threadOf, textOf } from "./messages.js";
 import { repairUnansweredToolCalls } from "./repair.js";
 import { toTurnEvents } from "./events.js";
+import { createWhiteboardDescriber } from "./whiteboard.js";
 
 // Per-turn budget (spec: an agent loop must never run unbounded).
 const MODEL_CALLS_PER_TURN = 6;
@@ -33,6 +35,8 @@ const contextSchema = z.object({
   interviewType: z.string(),
   code: z.string(),
   language: z.string(),
+  // The candidate's whiteboard (PNG data URL) when not empty; read through read_whiteboard.
+  whiteboard: z.string().optional(),
   // The interview's question, or null: the agent then finds its own problem.
   question: z.object({ text: z.string(), category: z.string(), difficulty: z.string() }).nullable(),
   // "avatar": the agent runs the whole spoken interview, walking `questions` with present_question.
@@ -58,6 +62,8 @@ export const createPracticeInterviewer = ({
   searchProblems,
   checkpointer,
   log = () => {},
+  // The vision call behind read_whiteboard; tests inject a fake.
+  describeWhiteboard = createWhiteboardDescriber({ model }),
 }) => {
   const agent = createAgent({
     model,
@@ -67,6 +73,7 @@ export const createPracticeInterviewer = ({
       createRunCodeTool({ runCode, languages }),
       createEndSessionTool(),
       createPresentQuestionTool(),
+      createReadWhiteboardTool({ describeWhiteboard }),
     ],
     contextSchema,
     checkpointer,
@@ -100,6 +107,7 @@ export const createPracticeInterviewer = ({
     company = "",
     interviewLanguage = "en",
     questions = [],
+    whiteboard,
     signal,
   }) {
     await repairUnansweredToolCalls(agent, sessionId);
@@ -111,7 +119,7 @@ export const createPracticeInterviewer = ({
       { messages },
       {
         ...threadOf(sessionId),
-        context: { sessionId, role, interviewType, code, language, question, mode, company, interviewLanguage, questions },
+        context: { sessionId, role, interviewType, code, language, question, mode, company, interviewLanguage, questions, whiteboard },
         recursionLimit: RECURSION_LIMIT,
         streamMode: ["messages", "updates"],
         signal,

@@ -18,6 +18,13 @@ describe("interviewer prompt", () => {
   });
 });
 
+describe("whiteboard", () => {
+  it("both prompts tell the agent to read the whiteboard for system-design questions", () => {
+    expect(buildInterviewerPrompt({ ...BASE, question: null })).toContain("read_whiteboard");
+    expect(buildAvatarInterviewerPrompt({ ...BASE, questions: [] })).toContain("read_whiteboard");
+  });
+});
+
 describe("question switch note", () => {
   it("tells the agent to announce the new question, and gives it", () => {
     const note = buildQuestionSwitchNote({ text: "Design a food rating system", category: "technical", difficulty: "medium" });

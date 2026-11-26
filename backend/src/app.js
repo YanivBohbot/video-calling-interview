@@ -47,6 +47,9 @@ export const createApp = (
   app.use(cors({ origin: config.clientUrl, credentials: true }));
   // Before body parsing, so a flood is rejected without reading bodies.
   app.use("/api", jsonRateLimit(apiRateLimit));
+  // The AI routes carry the candidate's whiteboard image (≤ 4 MB); everything else keeps
+  // the default 100 kB. A body parsed here is skipped by the global parser below.
+  app.use("/api/interviews/:id/ai", express.json({ limit: "5mb" }));
   app.use(express.json());
 
   app.get("/health", (req, res) => {

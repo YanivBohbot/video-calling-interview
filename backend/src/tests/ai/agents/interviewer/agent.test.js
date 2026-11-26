@@ -53,6 +53,29 @@ describe("practice interviewer agent", () => {
     expect(events.filter((e) => e.type === "token").map((e) => e.text).join("")).toContain("def two_sum(): pass");
   });
 
+  it("gives read_whiteboard the description of the board sent with this message", async () => {
+    const model = fakeModel()
+      .respond(toolCalls([{ name: "read_whiteboard", args: {} }]))
+      .respond((messages) => new AIMessage(`I see: ${messages.at(-1).content}`));
+    const describeWhiteboard = vi.fn().mockResolvedValue("Client → API → Postgres");
+    const { interviewer } = build(model, { describeWhiteboard });
+    const events = await collect(
+      interviewer.streamTurn({ sessionId: "s1", text: "My design", ...TURN, whiteboard: "data:image/png;base64,AAA" }),
+    );
+    expect(events).toContainEqual({ type: "tool", name: "read_whiteboard", endsSession: false });
+    expect(events.filter((e) => e.type === "token").map((e) => e.text).join("")).toContain("Client → API → Postgres");
+    expect(describeWhiteboard).toHaveBeenCalledWith("data:image/png;base64,AAA");
+  });
+
+  it("tells the agent the whiteboard is empty when none was sent", async () => {
+    const model = fakeModel()
+      .respond(toolCalls([{ name: "read_whiteboard", args: {} }]))
+      .respond((messages) => new AIMessage(`I see: ${messages.at(-1).content}`));
+    const { interviewer } = build(model, { describeWhiteboard: vi.fn() });
+    const events = await collect(interviewer.streamTurn({ sessionId: "s1", text: "Done", ...TURN }));
+    expect(events.filter((e) => e.type === "token").map((e) => e.text).join("")).toContain("(the whiteboard is empty)");
+  });
+
   it("reports ended when the agent calls end_session", async () => {
     const model = fakeModel()
       .respond(toolCalls([{ name: "end_session", args: { reason: "solved" } }]))

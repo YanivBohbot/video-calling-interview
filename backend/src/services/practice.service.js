@@ -173,7 +173,7 @@ export const createPracticeService = ({
   };
 
   // Every refusal is thrown here, before any event: the controller can still answer JSON.
-  const streamMessage = async (principal, interviewId, sessionId, { text, code, language }, signal) => {
+  const streamMessage = async (principal, interviewId, sessionId, { text, code, language, whiteboard }, signal) => {
     const { interview, session } = await loadSession(principal, interviewId, sessionId, { write: true });
     if (session.status !== "active") throw new ConflictError("Session finished");
     if (isOver(session)) {
@@ -211,6 +211,7 @@ export const createPracticeService = ({
       company: interview.company ?? "",
       interviewLanguage: interview.interviewLanguage ?? "en",
       questions: questionsOf(interview),
+      whiteboard,
       signal,
     });
     return (async function* () {
