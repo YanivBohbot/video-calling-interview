@@ -48,11 +48,15 @@ export const startAvatarAudio = async (clip, outDir, name, extras) => {
   await clip.page.evaluate(RECORDER_JS);
   clip.mark("audioStart");
   extras.audio = m4a;
-  return {
-    stop: async () => {
-      await clip.page.evaluate("window.__videoAudioStop()").catch(() => {});
-      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", webm, "-c:a", "aac", "-b:a", "160k", join(outDir, m4a)]);
-      rmSync(webm, { force: true });
-    },
+  let stopped = false;
+  const stop = async () => {
+    if (stopped) return;
+    stopped = true;
+    await clip.page.evaluate("window.__videoAudioStop()").catch(() => {});
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", webm, "-c:a", "aac", "-b:a", "160k", join(outDir, m4a)]);
+    rmSync(webm, { force: true });
   };
+  // record() calls it too, so a failed take still keeps its audio.
+  Object.defineProperty(extras, "stopAudio", { value: stop, enumerable: false });
+  return { stop };
 };

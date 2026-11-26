@@ -60,6 +60,7 @@ export const record = async (name, scenario, outDir) => {
     clip.mark("error", { message: String(err?.message ?? err).slice(0, 300) });
   }
   clip.mark("end");
+  if (extras.stopAudio) await extras.stopAudio().catch(() => {});
   await cdp.send("Page.stopScreencast").catch(() => {});
   await browser.close();
   saveState(outDir, state);

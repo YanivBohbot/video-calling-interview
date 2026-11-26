@@ -4,6 +4,9 @@ import { fade } from "@remotion/transitions/fade";
 import { FPS } from "./theme";
 import { Intro, Outro, Purpose } from "./scenes/TitleCards";
 import { Architecture } from "./scenes/Architecture";
+import { DemoSceneLandscape, DemoScenePortrait, type Shot } from "./components/DemoScene";
+import { AVATAR_CODE, AVATAR_DESIGN, CREATE, GIF_SHOTS, HEBREW, OWNER, ROOM, TEXT_AI } from "./shots";
+import { segmentsSeconds } from "./lib/timing";
 
 type Item = { name: string; seconds: number; render: () => React.ReactNode };
 
@@ -11,21 +14,26 @@ const T = 12; // fade frames between scenes
 const frames = (s: number) => Math.round(s * FPS);
 const total = (items: Item[]) => items.reduce((sum, it) => sum + frames(it.seconds), 0) - T * (items.length - 1);
 
+const landscape = (shot: Shot): Item => ({ name: shot.name, seconds: segmentsSeconds(shot.segments), render: () => <DemoSceneLandscape shot={shot} /> });
+const portrait = (shot: Shot): Item => ({ name: shot.name, seconds: segmentsSeconds(shot.segments), render: () => <DemoScenePortrait shot={shot} /> });
+
 const INTERVIEW: Item[] = [
   { name: "Intro", seconds: 6, render: () => <Intro /> },
   { name: "Purpose", seconds: 9, render: () => <Purpose /> },
   { name: "Architecture", seconds: 12, render: () => <Architecture /> },
+  ...[CREATE, ROOM, TEXT_AI, AVATAR_CODE, AVATAR_DESIGN, HEBREW, OWNER].map(landscape),
   { name: "Outro", seconds: 6, render: () => <Outro /> },
 ];
 
+// LinkedIn: no room / text-mode / Hebrew shots; the avatar's speech cannot be sped up.
 const LINKEDIN: Item[] = [
   { name: "Intro", seconds: 5, render: () => <Intro portrait /> },
-  { name: "Purpose", seconds: 8, render: () => <Purpose portrait /> },
   { name: "Architecture", seconds: 10, render: () => <Architecture portrait /> },
+  ...[CREATE, AVATAR_CODE, AVATAR_DESIGN, OWNER].map(portrait),
   { name: "Outro", seconds: 5, render: () => <Outro portrait /> },
 ];
 
-const GIF: Item[] = [{ name: "Intro", seconds: 4, render: () => <Intro /> }];
+const GIF: Item[] = [{ name: "Intro", seconds: 3, render: () => <Intro /> }, ...GIF_SHOTS.map(landscape)];
 
 const Sequence: React.FC<{ items: Item[] }> = ({ items }) => (
   <TransitionSeries>
