@@ -85,7 +85,7 @@ export function useAiInterviewer({ apiFetch, interviewId, role }: { apiFetch: Ap
   useEffect(() => () => turnRef.current?.abort(), []);
 
   const send = useCallback(
-    async (text: string, code: string, language: string) => {
+    async (text: string, code: string, language: string, whiteboard?: string) => {
       const current = sessionRef.current;
       if (role !== 'candidate' || !current || current.status !== 'active' || replyingRef.current) return;
       setError(null);
@@ -99,7 +99,7 @@ export function useAiInterviewer({ apiFetch, interviewId, role }: { apiFetch: Ap
       try {
         await api.send(
           current.id,
-          { text, code, language },
+          { text, code, language, ...(whiteboard ? { whiteboard } : {}) },
           (event) => {
             setChat((state) => applyTurnEvent(state, event));
             if (event.type === 'done' && event.ended) resync = true;

@@ -28,6 +28,7 @@ export function useAvatarInterviewer({
   interviewId,
   enabled,
   getCode,
+  getWhiteboard,
   onQuestion,
   onAvatarStart,
 }: {
@@ -37,6 +38,8 @@ export function useAvatarInterviewer({
   enabled: boolean;
   // The shared editor's latest content, sent with every turn.
   getCode: () => { code: string; language: string };
+  // The candidate's whiteboard as a PNG data URL (null when empty), sent with every turn.
+  getWhiteboard?: () => Promise<string | null>;
   // The avatar moved to a question: the room shows it and opens the tab it needs.
   onQuestion: (question: AskedQuestion) => void;
   // The avatar is about to connect: the room leaves its video call (no echo, no mic conflict).
@@ -73,6 +76,8 @@ export function useAvatarInterviewer({
 
   const getCodeRef = useRef(getCode);
   getCodeRef.current = getCode;
+  const getWhiteboardRef = useRef(getWhiteboard);
+  getWhiteboardRef.current = getWhiteboard;
   const onQuestionRef = useRef(onQuestion);
   onQuestionRef.current = onQuestion;
   const onAvatarStartRef = useRef(onAvatarStart);
@@ -125,9 +130,10 @@ export function useAvatarInterviewer({
     let reply = '';
     let ended = false;
     try {
+      const whiteboard = (await getWhiteboardRef.current?.()) ?? undefined;
       await api.send(
         sessionId,
-        { text, code, language },
+        { text, code, language, ...(whiteboard ? { whiteboard } : {}) },
         (event) => {
           if (event.type === 'token') reply += event.text;
           else if (event.type === 'question') onQuestionRef.current(event.question);

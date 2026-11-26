@@ -16,9 +16,18 @@ export const AiInterviewerPanel: React.FC<{
   role: AiRole;
   // The candidate's side only: the shared editor's latest content.
   getCode?: () => { code: string; language: string };
+  // The candidate's side only: their whiteboard as a PNG data URL, null when empty.
+  getWhiteboard?: () => Promise<string | null>;
   // The panel has a text session (started here or found): the room stops offering the avatar.
   onTextSession?: () => void;
-}> = ({ apiFetch, interviewId, role, getCode = () => ({ code: '', language: 'javascript' }), onTextSession }) => {
+}> = ({
+  apiFetch,
+  interviewId,
+  role,
+  getCode = () => ({ code: '', language: 'javascript' }),
+  getWhiteboard = async () => null,
+  onTextSession,
+}) => {
   const ai = useAiInterviewer({ apiFetch, interviewId, role });
   const hasTextSession = !!ai.session && ai.session.mode !== 'avatar';
   React.useEffect(() => {
@@ -34,12 +43,13 @@ export const AiInterviewerPanel: React.FC<{
     bottomRef.current?.scrollIntoView({ block: 'end' });
   }, [ai.messages, ai.phase, reportStatus]);
 
-  const submit = () => {
+  const submit = async () => {
     const text = draft.trim();
     if (!text || ai.replying) return;
     const { code, language } = getCode();
     setDraft('');
-    void ai.send(text, code, language);
+    const whiteboard = (await getWhiteboard()) ?? undefined;
+    void ai.send(text, code, language, whiteboard);
   };
 
   const start = () => {
@@ -136,7 +146,7 @@ export const AiInterviewerPanel: React.FC<{
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                submit();
+                void submit();
               }
             }}
             disabled={ai.replying}
@@ -146,7 +156,7 @@ export const AiInterviewerPanel: React.FC<{
             className="flex-1 resize-none rounded-lg bg-[#2d2d2d] border border-white/10 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-brand disabled:opacity-50"
           />
           <button
-            onClick={submit}
+            onClick={() => void submit()}
             disabled={ai.replying || !draft.trim()}
             className="self-end p-2.5 rounded-lg bg-brand hover:bg-brand-hover text-white disabled:opacity-40"
             title="Send (Enter)"

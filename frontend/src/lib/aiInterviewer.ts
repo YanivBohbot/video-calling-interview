@@ -122,7 +122,7 @@ export const createAiInterviewerApi = (apiFetch: ApiFetch, interviewId: string) 
     // One candidate message; the answer arrives as events. Refusals throw before any event.
     send: async (
       sessionId: string,
-      body: { text: string; code: string; language: string },
+      body: { text: string; code: string; language: string; whiteboard?: string },
       onEvent: (event: TurnEvent) => void,
       signal?: AbortSignal,
     ) => {

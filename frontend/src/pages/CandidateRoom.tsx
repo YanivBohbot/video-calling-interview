@@ -12,7 +12,7 @@ import { useParams } from 'react-router-dom';
 import { Video, Code, PenTool, Link2Off, LogOut, Bot, ListChecks, ChevronDown } from 'lucide-react';
 import '@stream-io/video-react-sdk/dist/css/styles.css';
 import CollaborativeEditor from '../components/CollaborativeEditor';
-import Whiteboard from '../components/Whiteboard';
+import Whiteboard, { type WhiteboardHandle } from '../components/Whiteboard';
 import { AiInterviewerPanel } from '../components/ai/AiInterviewerPanel';
 import { AvatarInterviewer, AvatarStartCard } from '../components/ai/AvatarInterviewer';
 import { QuestionBanner } from '../components/QuestionBanner';
@@ -85,6 +85,12 @@ export const CandidateRoom: React.FC = () => {
     codeRef.current = { code, language };
   }, []);
   const getCode = React.useCallback(() => codeRef.current, []);
+  // The candidate's whiteboard, sent to the AI interviewer with each turn (read_whiteboard).
+  const whiteboardRef = React.useRef<WhiteboardHandle>(null);
+  const getWhiteboard = React.useCallback(
+    () => whiteboardRef.current?.exportPng().catch(() => null) ?? Promise.resolve(null),
+    [],
+  );
   // The interviewer's questions: the one on screen (banner; the room opens the tab it
   // needs) and the ones asked so far (Questions menu, which blinks while some are unseen).
   const [current, setCurrent] = React.useState<AskedQuestion | null>(null);
@@ -114,6 +120,7 @@ export const CandidateRoom: React.FC = () => {
     interviewId: id,
     enabled: status === 'ready',
     getCode,
+    getWhiteboard,
     onQuestion: onQuestionUpdate,
     onAvatarStart: leaveCall,
   });
@@ -322,7 +329,10 @@ export const CandidateRoom: React.FC = () => {
                         onInterviewerPresence={setInterviewerPresent}
                       />
                     </div>
-                    {activeTab === 'design' && <Whiteboard />}
+                    {/* Kept mounted too: switching tabs must not erase the drawing. */}
+                    <div className={activeTab === 'design' ? 'h-full' : 'hidden'}>
+                      <Whiteboard interviewId={id} ref={whiteboardRef} />
+                    </div>
                   </div>
                   {aiOpened && !avatarSession && (
                     <div className={showAi ? 'w-[24rem] shrink-0 border-l border-white/5' : 'hidden'}>
@@ -331,6 +341,7 @@ export const CandidateRoom: React.FC = () => {
                         interviewId={id}
                         role="candidate"
                         getCode={getCode}
+                        getWhiteboard={getWhiteboard}
                         onTextSession={avatar.textSessionStarted}
                       />
                     </div>
