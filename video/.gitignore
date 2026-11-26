@@ -1,0 +1,4 @@
+node_modules/
+remotion/public/clips/
+remotion/out/
+capture/_frames_*/

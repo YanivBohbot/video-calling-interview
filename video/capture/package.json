@@ -1,0 +1,15 @@
+{
+  "name": "talentiq-video-capture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs ../remotion/public/clips",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "playwright-core": "1.56.1"
+  },
+  "devDependencies": {
+    "vitest": "4.1.10"
+  }
+}
