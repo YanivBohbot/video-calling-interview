@@ -216,11 +216,70 @@ export const OWNER: Shot = {
   ],
 };
 
-// README GIF: silent, short slices of the same takes.
+// README GIF: a silent mini-version of the 16:9 cut (same chapters and subtitles, shorter slices).
+const gCreate: Segment[] = [
+  { from: c.d + 2, to: c.cr, speed: Math.max(1, (c.cr - c.d - 2) / 2.5) },
+  { from: c.cr, to: c.g + 3, speed: Math.max(1, (c.g + 3 - c.cr) / 3) },
+  { from: c.s, to: c.i + 2 },
+];
+const gChat: Segment[] = [
+  { from: x.sent - 3, to: x.sent + 0.5, speed: 1.5 },
+  { from: x.reply - 0.5, to: x.end - 0.3 },
+  { from: x.end - 0.3, to: x.end, speed: 0.12 },
+];
+const gAvatar: Segment[] = [{ from: a.sp0.from - 0.5, to: a.sp0.from + 7 }];
+const gCode: Segment[] = [
+  { from: a.coding, to: a.run + 1.5, speed: 2 },
+  { from: a.sp1.from, to: a.sp1.from + 5 },
+];
+const gDesign: Segment[] = [
+  { from: a.drawing, to: a.drawn, speed: 8 },
+  { from: a.drawn, to: a.drawn + 1 },
+  { from: a.sp2.from, to: a.sp2.from + 7 },
+];
+const gReport: Segment[] = [{ from: o.report - 0.5, to: o.report + 5 }];
+
 export const GIF_SHOTS: Shot[] = [
-  { ...TEXT_AI, name: "gifChat", segments: [{ from: x.sent - 3, to: x.sent + 0.5, speed: 1.5 }, { from: x.reply - 0.5, to: x.end, speed: 0.6 }], cams: [cam(0, CHAT)], cues: [] },
-  { ...AVATAR_CODE, name: "gifAvatar", segments: [{ from: a.sp0.from, to: a.sp0.from + 3 }], cams: [cam(0, FULL)], cues: [], audio: undefined },
-  { ...AVATAR_CODE, name: "gifCode", segments: [{ from: a.coding, to: a.run + 1.5, speed: 3 }], cams: [cam(0, CODE)], cues: [], audio: undefined },
-  { ...AVATAR_DESIGN, name: "gifDesign", segments: [{ from: a.drawing, to: a.drawn, speed: 9 }], cams: [cam(0, BOARD)], cues: [], audio: undefined },
-  { ...OWNER, name: "gifReport", segments: [{ from: o.report, to: o.report + 3.5 }], cues: [] },
+  {
+    ...CREATE,
+    segments: gCreate,
+    cams: [cam(0, FORM)],
+    cues: [
+      say(gCreate, c.d + 2, c.cr, "A new interview: company, role, English or Hebrew."),
+      say(gCreate, c.cr, c.s, "A LangGraph workflow drafts the questions from real LeetCode problems."),
+      say(gCreate, c.s, c.i + 2, "The candidate gets a private invite link."),
+    ],
+  },
+  {
+    ...TEXT_AI,
+    segments: gChat,
+    cams: [cam(0, CHAT)],
+    cues: [
+      { ...say(gChat, x.sent - 3, x.reply - 0.5, "Should I aim for O(n) time here?"), speaker: "candidate" },
+      say(gChat, x.reply - 0.5, x.end, "A LangChain agent answers live, next to the shared editor."),
+    ],
+  },
+  { ...AVATAR_CODE, segments: gAvatar, cams: [cam(0, FULL)], cues: avatarSays(gAvatar, line(avatar, "asked"), a.sp0.from, a.sp0.to), audio: undefined },
+  {
+    ...AVATAR_CODE,
+    name: "gifCode",
+    segments: gCode,
+    cams: [cam(0, CODE), cam(at(gCode, a.sp1.from) - 0.4, CODE), cam(at(gCode, a.sp1.from) + 0.3, FULL)],
+    cues: [
+      say(gCode, a.coding, a.run + 1.5, "The candidate writes a real solution and runs it (Piston)."),
+      ...avatarSays(gCode, line(avatar, "replied"), a.sp1.from, a.sp1.to),
+    ],
+    audio: undefined,
+  },
+  {
+    ...AVATAR_DESIGN,
+    segments: gDesign,
+    cams: [cam(0, BOARD), cam(at(gDesign, a.drawn + 1) - 0.3, BOARD), cam(at(gDesign, a.drawn + 1) + 0.4, FULL)],
+    cues: [
+      say(gDesign, a.drawing, a.drawn + 1, "AWS system design on the whiteboard: CloudFront, ALB, ECS, ElastiCache, RDS, S3, SQS."),
+      ...avatarSays(gDesign, line(avatar, "replied2"), a.sp2.from, a.sp2.to),
+    ],
+    audio: undefined,
+  },
+  { ...OWNER, segments: gReport, cues: [say(gReport, o.report - 0.5, o.report + 5, "A coach agent writes the interviewer's report.")] },
 ];

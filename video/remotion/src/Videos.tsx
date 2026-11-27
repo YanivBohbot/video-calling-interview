@@ -33,7 +33,12 @@ const LINKEDIN: Item[] = [
   { name: "Outro", seconds: 5, render: () => <Outro portrait /> },
 ];
 
-const GIF: Item[] = [{ name: "Intro", seconds: 3, render: () => <Intro /> }, ...GIF_SHOTS.map(landscape)];
+// README GIF: a silent mini-version of the 16:9 cut.
+const GIF: Item[] = [
+  { name: "Intro", seconds: 4, render: () => <Intro /> },
+  ...GIF_SHOTS.map(landscape),
+  { name: "Outro", seconds: 3, render: () => <Outro /> },
+];
 
 const Sequence: React.FC<{ items: Item[] }> = ({ items }) => (
   <TransitionSeries>

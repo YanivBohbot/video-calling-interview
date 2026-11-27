@@ -7,7 +7,7 @@ the running app (design: `docs/superpowers/specs/2026-11-26-demo-video-design.md
 |---|---|---|---|
 | `Interview` | 1920×1080 | ~3:50 | the avatar's real voice in the avatar scenes |
 | `LinkedIn` | 1080×1350 (4:5) | ~3:00 | same, larger subtitles |
-| `ReadmeGif` | 960×540 GIF (rendered at 1920×1080) | ~15 s | none |
+| `ReadmeGif` | 800 px GIF (rendered at 1920×1080) | ~58 s | none: a mini-version of `Interview`, same chapters and subtitles |
 
 Everything on screen is the real app: real models, the real LiveAvatar avatar (sandbox), real
 code runs on Piston. Subtitles explain each shot; the avatar's subtitles are its real replies.
@@ -53,7 +53,7 @@ npx remotion studio                                   # preview
 npx remotion render Interview out/talentiq-interview.mp4 --concurrency=1   # low memory: render --frames ranges --muted, the audio with --codec=wav, then join with ffmpeg
 npx remotion render LinkedIn  out/talentiq-linkedin.mp4 --concurrency=1
 npx remotion render ReadmeGif out/readme.mp4
-ffmpeg -i out/readme.mp4 -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" out/readme.gif
+ffmpeg -i out/readme.mp4 -vf "fps=8,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" out/readme.gif
 ```
 
 Shot timings live in `src/shots.ts` and are computed from the recordings' marks and speech
