@@ -1,24 +1,36 @@
 # TalentIQ — Interview Platform
 
-A full-stack platform for conducting technical interviews with real-time video, collaborative code editing, and whiteboard capabilities.
+Technical interviews, run by an AI interviewer when you can't be there.
+
+![TalentIQ demo](docs/media/talentiq-demo.gif)
+
+A full-stack platform for technical interviews: a video call with a shared code editor and a
+whiteboard, plus GenAI agents that write the questions, interview the candidate (in a text chat
+or as a talking avatar, in English or Hebrew), read their code and their system-design diagram,
+and write the interviewer's report.
+
+The presentation videos (3:50 16:9 and 3:00 LinkedIn cut) are built with Remotion from real
+recordings of the app: see [`video/`](video/README.md).
 
 ---
 
 ## Features
 
-- **Dashboard** — overview of all interviews, stats, and recent activity
-- **Schedule interviews** — create and manage candidate sessions
-- **Live interview room** — video call (Stream.io), collaborative Monaco code editor, and tldraw whiteboard
-- **Coding problems** — built-in library of sessions with difficulty levels
-- **User profiles** — interviewer accounts synced with Clerk authentication
-- **Real-time sync** — Socket.io for collaborative editing state
+- **Dashboard and scheduling**: interviews, stats, recent activity; company, role and interview language (English / Hebrew)
+- **AI question generator**: a LangGraph workflow (planner → researcher → drafter → validator → human approval) drafts coding and system-design questions grounded on real LeetCode problems
+- **Live interview room**: video call (Stream.io), collaborative Monaco editor synced over Socket.io, tldraw whiteboard, code runs on a self-hosted Piston
+- **Private invite links**: the candidate joins with a link, no account needed
+- **AI interviewer (text chat)**: a LangChain agent asks the interview's question, chats with the candidate next to the editor, reads and runs their code
+- **AI avatar interviewer**: the same agent speaks through a LiveAvatar avatar when the interviewer is away; it reads the whiteboard with a vision model to discuss the candidate's architecture
+- **Coach report**: a second agent writes the interviewer's report (strengths, weaknesses, complexity) and keeps only tests that really ran
+- **Guest mode**: try everything without an account
 
 ---
 
 ## Try It Without an Account
 
-You don't need to create an account to explore the platform.
-On the sign-in page, scroll to the bottom and click **Guest Mode (Demo Mode)** to enter the app instantly with a demo user.
+On the sign-in page, click **Continue as Guest** to enter the app with the shared demo account
+(it cannot delete interviews; AI generation is limited to 5 per hour across all guests).
 
 ---
 
@@ -26,113 +38,70 @@ On the sign-in page, scroll to the bottom and click **Guest Mode (Demo Mode)** t
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS |
-| Routing | React Router v7 |
-| Auth | Clerk |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, React Router 7 |
+| Auth | Clerk (interviewers), signed demo tokens (guests), invite secrets (candidates) |
 | Video | Stream.io Video React SDK |
-| Code editor | Monaco Editor |
-| Whiteboard | tldraw |
+| Code editor / whiteboard | Monaco Editor / tldraw 4 |
 | Real-time | Socket.io |
-| Backend | Express.js 5 (ESM) |
-| Database | PostgreSQL 16 (Docker) |
-| ORM | Prisma 6 |
-| Job queue | Inngest |
+| Code execution | Piston (self-hosted, Docker) |
+| Backend | Express 5 (ESM), layered: routes → controllers → services → repositories |
+| Database | PostgreSQL 16 (Docker), Prisma 6 |
+| GenAI | LangChain `createAgent` (interviewer, coach), LangGraph (question generator), PostgresSaver checkpointer, OpenAI models (`gpt-4o-mini`, fallback `gpt-4o`) |
+| Avatar | LiveAvatar (HeyGen) |
+| Video edit | Remotion, Playwright (capture) |
 
 ---
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Clerk](https://clerk.com/) account (for auth)
-- [Stream.io](https://getstream.io/) account (for video)
+- [Node.js](https://nodejs.org/) 20+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Postgres + Piston; on Windows Piston needs cgroup v2, see `CLAUDE.md`)
+- A [Clerk](https://clerk.com/) account, a [Stream.io](https://getstream.io/) account, an OpenAI API key
+- Optional: a LiveAvatar API key for the avatar interviewer
 
 ---
 
 ## Getting Started
 
-### 1. Clone the repository
+### 1. Clone and start the services
 
 ```bash
 git clone https://github.com/YanivBohbot/video-calling-interview.git
 cd video-calling-interview
+docker compose up -d                  # Postgres on host port 6300, Piston on 127.0.0.1:2000
+cd backend && npm install && npm run piston:install   # once: languages for the Run button
 ```
 
-### 2. Start the database
+### 2. Environment variables (names only; see `backend/.env.example`)
 
-```bash
-docker compose up -d
-```
+**`backend/.env`**: `PORT`, `DATABASE_URL` (`postgresql://talentiq:talentiq_secret@127.0.0.1:6300/talentiq`),
+`CLIENT_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `DEMO_TOKEN_SECRET` (≥ 32 chars),
+`STREAM_API_KEY`, `STREAM_API_SECRET`, `PISTON_URL`, `OPENAI_API_KEY`, `AI_MODEL`, `AI_MODEL_FALLBACK`,
+`AI_QUESTION_COUNT`, `LIVEAVATAR_API_KEY` (empty = no avatar), `LIVEAVATAR_AVATAR_ID`, `LIVEAVATAR_SANDBOX`.
 
-This starts a PostgreSQL 16 container on port **5436** with a persistent named volume (`postgres_data`).
+**`frontend/.env`**: `VITE_API_URL`, `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_STREAM_API_KEY`.
 
-### 3. Configure environment variables
-
-**Backend** — create `backend/.env`:
-
-```env
-PORT=3000
-DATABASE_URL=postgresql://talentiq:talentiq_secret@127.0.0.1:5436/talentiq
-
-STREAM_API_KEY=your_stream_api_key
-STREAM_API_SECRET=your_stream_api_secret
-
-CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-CLERK_SECRET_KEY=your_clerk_secret_key
-
-INGEST_API_KEY=your_inngest_api_key
-
-CLIENT_URL=http://localhost:5173
-```
-
-**Frontend** — create `frontend/.env`:
-
-```env
-VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
-VITE_STREAM_API_KEY=your_stream_api_key
-```
-
-### 4. Install dependencies
-
-```bash
-# Backend
-cd backend
-npm install
-
-# Frontend
-cd ../frontend
-npm install
-```
-
-### 5. Run database migrations
+### 3. Database
 
 ```bash
 cd backend
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npx prisma generate
+npm run seed        # optional, wipes and reseeds: demo users, coding sessions, interviews
 ```
 
-### 6. Seed the database (optional)
+### 4. Run
 
 ```bash
-cd backend
-npm run seed
+cd backend && npm run dev      # http://localhost:3000
+cd frontend && npm run dev     # http://localhost:5173
 ```
 
-This creates 3 demo users, 3 coding sessions, and 3 sample interviews.
-
-### 7. Start the servers
-
-Open two terminals:
+### 5. Tests
 
 ```bash
-# Terminal 1 — Backend (http://localhost:3000)
-cd backend
-npm run dev
-
-# Terminal 2 — Frontend (http://localhost:5173)
-cd frontend
-npm run dev
+cd backend && npm test         # unit + HTTP contract + AI agent tests (fake models, no key, no DB)
+cd frontend && npm test
 ```
 
 ---
@@ -140,161 +109,70 @@ npm run dev
 ## Project Structure
 
 ```
-Interview Platform/
-├── docker-compose.yml          # PostgreSQL Docker service
-├── backend/
-│   ├── prisma/
-│   │   └── schema.prisma       # Database schema (User, Interview, Session)
-│   └── src/
-│       ├── server.js           # Express + Socket.io entry point
-│       ├── controllers/
-│       │   └── controller.js   # All route handlers
-│       ├── routes/
-│       │   ├── user.routes.js
-│       │   ├── interview.routes.js
-│       │   ├── session.routes.js
-│       │   └── stream.routes.js
-│       ├── middlewares/
-│       │   └── protectRoute.js # Auth middleware (Clerk header)
-│       └── lib/
-│           ├── db.js           # Prisma client singleton
-│           └── seed.js         # Database seeder
-└── frontend/
-    └── src/
-        ├── App.tsx             # Routes
-        ├── pages/
-        │   ├── Dashboard.tsx
-        │   ├── Interviews.tsx
-        │   ├── NewInterview.tsx
-        │   ├── Schedule.tsx
-        │   ├── InterviewRoom.tsx
-        │   └── Profile.tsx
-        ├── components/
-        │   ├── CollaborativeEditor.tsx
-        │   └── Whiteboard.tsx
-        └── layouts/
-            └── DashboardLayout.tsx
+backend/src/
+  server.js, app.js, container.js   boot, Express app, composition root
+  auth/                              principals: Clerk interviewer, demo guest, invited candidate
+  routes/ controllers/ services/ repositories/ validators/
+  realtime/                          Socket.io: shared editor, questions, presence
+  ai/
+    agents/interviewer/              LangChain agent: asks, reads/runs code, reads the whiteboard
+    agents/coach/                    LangChain agent: the interviewer's report (structured output)
+    workflows/questionGenerator/     LangGraph StateGraph with human approval
+    tools/ prompts/ middleware/      shared tools, prompts, turn limits / fallback
+  integrations/                      Piston, LeetCode, LiveAvatar HTTP clients
+frontend/src/
+  pages/                             Dashboard, NewInterview, InterviewRoom, CandidateRoom, …
+  components/                        CollaborativeEditor, Whiteboard, ai/AiInterviewerPanel, ai/AvatarInterviewer
+  lib/                               API client, credentials, AI interviewer hooks (SSE)
+video/                               Remotion presentation video + Playwright capture
 ```
 
 ---
 
 ## API Reference
 
-Base URL: `http://localhost:3000/api`
+Base URL: `http://localhost:3000/api`. Every route except `GET /health` and `POST /api/auth/demo`
+needs a credential; an interviewer only ever sees their own interviews (others answer 404).
 
-### Users
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/users` | List all users |
-| `POST` | `/users` | Create a user |
-| `GET` | `/users/by-clerk/:clerkId` | Get user by Clerk ID |
-| `PUT` | `/users/by-clerk/:clerkId` | Update user profile |
-| `GET` | `/users/by-clerk/:clerkId/stats` | Get interview stats for user |
-
-### Interviews
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/interviews` | List interviews (filter by `x-clerk-id` header) |
-| `POST` | `/interviews` | Create an interview |
-| `GET` | `/interviews/:id` | Get single interview |
-| `PATCH` | `/interviews/:id/status` | Update status (`scheduled`, `live`, `completed`, `cancelled`) |
-| `DELETE` | `/interviews/:id` | Delete an interview |
-| `GET` | `/interviews/stats` | Platform-wide statistics |
-| `GET` | `/interviews/activity` | Recent activity feed |
-
-### Sessions
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/sessions` | List coding problem sessions |
-| `GET` | `/sessions/:id` | Get a single session |
-
-### Stream
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/stream/token?userId=<clerkId>` | Get a Stream.io user token for video |
-
----
-
-## Database Schema
-
-```
-User
- ├── id           (CUID, primary key)
- ├── clerkId      (unique — links to Clerk auth)
- ├── name, email
- ├── profileImage, title, bio, phone, timezone
- └── interviews → Interview[]
-
-Interview
- ├── id           (CUID, primary key)
- ├── interviewerId → User
- ├── candidateName, candidateEmail, role
- ├── scheduledAt  (DateTime)
- ├── status       (scheduled | live | completed | cancelled)
- ├── duration     (minutes, default 60)
- ├── interviewType (technical | behavioral | system-design | coding-challenge)
- └── notes
-
-Session (coding problems)
- ├── id           (CUID, primary key)
- ├── problem, solution
- ├── difficulty   (Easy | Medium | Hard)
- └── category
-```
+| Method | Path | Who | Description |
+|---|---|---|---|
+| `POST` | `/auth/demo` | anyone | Demo (guest) token |
+| `GET` / `PUT` | `/users/me` | interviewer | Profile |
+| `GET` | `/users/me/stats` | interviewer | Interview stats |
+| `GET` / `POST` | `/interviews` | interviewer | List / create |
+| `GET` / `PATCH` / `DELETE` | `/interviews/:id` | interviewer | Read / edit / delete |
+| `PATCH` | `/interviews/:id/status` | interviewer | `scheduled`, `live`, `completed`, `cancelled` |
+| `GET` | `/interviews/stats`, `/interviews/activity` | interviewer | Dashboard data |
+| `POST` | `/interviews/:id/invite` | interviewer | (Re)generate the candidate's invite link |
+| `GET` | `/interviews/:id/room` | both | Reduced room view |
+| `POST` | `/interviews/:id/questions/generate`, `/approve` | interviewer | AI question generator |
+| `POST` | `/interviews/:id/ai/sessions` | candidate | Start the AI interviewer (`text` or `avatar`) |
+| `GET` | `/interviews/:id/ai/sessions/current`, `/sessions/:sid` | both | Session, conversation, report (owner) |
+| `POST` | `/interviews/:id/ai/sessions/:sid/messages` | candidate | Message (SSE stream; may carry the whiteboard image) |
+| `POST` | `/interviews/:id/ai/sessions/:sid/finish`, `/report` | both / owner | End the session, write the report again |
+| `POST` | `/interviews/:id/ai/sessions/:sid/avatar-token` | candidate | LiveAvatar session token |
+| `GET` | `/sessions`, `/sessions/:id` | any | Coding problem library |
+| `GET` | `/stream/token` | any | Stream.io video token |
+| `POST` | `/code/run` | any | Run code on Piston |
 
 ---
 
 ## Authentication
 
-The platform uses [Clerk](https://clerk.com/) for user identity. The frontend passes the user's Clerk ID as an `x-clerk-id` header on protected requests. The `protectRoute` middleware validates this against the database.
-
-For local/demo development without Clerk, requests can use:
-```
-Authorization: Bearer user:<clerkId>
-```
-
----
-
-## Useful Commands
-
-```bash
-# View database tables in Docker
-docker exec -it <container-name> psql -U talentiq -d talentiq
-
-# Inside psql
-SELECT * FROM users;
-SELECT * FROM interviews;
-SELECT * FROM sessions;
-\q   -- quit
-
-# Re-run migrations after schema changes
-cd backend && npx prisma migrate dev
-
-# Open Prisma Studio (visual DB browser)
-cd backend && npx prisma studio
-
-# Reset database (wipes all data)
-cd backend && npx prisma migrate reset
-```
+| Principal | Credential | Access |
+|---|---|---|
+| Interviewer | `Authorization: Bearer <Clerk session token>` | their own interviews, profile, AI generation (10/h) |
+| Guest (demo) | `Authorization: Bearer <demo token>` from `POST /api/auth/demo` | the shared demo account, cannot delete, AI 5/h |
+| Candidate | `x-invite-token` from the invite link `/room/<id>#invite=<secret>` | that interview's room and AI interviewer only |
 
 ---
 
 ## Docker
 
-The `docker-compose.yml` at the project root defines a single PostgreSQL service:
-
-- **Image:** postgres:16-alpine
-- **Host port:** 5436 → container port 5432
-- **Credentials:** `talentiq` / `talentiq_secret`
-- **Database:** `talentiq`
-- **Persistence:** named volume `postgres_data` (survives container restarts)
+`docker-compose.yml` runs PostgreSQL 16 (host port **6300**, `talentiq` / `talentiq_secret`,
+volume `postgres_data`) and Piston (127.0.0.1:2000).
 
 ```bash
-docker compose up -d      # start in background
+docker compose up -d      # start
 docker compose down       # stop (data is kept)
-docker compose down -v    # stop AND delete all data
 ```

@@ -98,17 +98,24 @@ const textSegs: Segment[] = [
   { from: x.started - 1, to: x.sent - 3, speed: (x.sent - 3 - x.started + 1) / 4 },
   { from: x.sent - 3, to: x.sent + 0.5 },
   { from: x.sent + 0.5, to: x.reply - 1, speed: 3 },
-  { from: x.reply - 1, to: x.end },
+  { from: x.reply - 1, to: x.end - 0.3 },
+  // Hold the reply on screen (~3 s) so it can be read.
+  { from: x.end - 0.3, to: x.end, speed: 0.1 },
 ];
+const CHAT = { x: 480, y: 160, w: 1000 }; // end of the editor + the AI chat
 export const TEXT_AI: Shot = {
   name: "textAi",
   src: "clips/textAi.mp4",
   url: `${URL}/room`,
   chapter: "03",
-  title: "AI interviewer — text mode",
+  title: "AI interviewer — text chat",
   segments: textSegs,
-  cams: [cam(0, WORK)],
-  cues: [say(textSegs, x.started - 1, x.end, "A LangChain agent asks the interview's question and chats with the candidate next to the editor.")],
+  cams: [cam(0, WORK), cam(at(textSegs, x.sent - 3) - 0.6, WORK), cam(at(textSegs, x.sent - 3) + 0.4, CHAT)],
+  cues: [
+    say(textSegs, x.started - 1, x.sent - 3, "A LangChain agent asks the interview's question and chats with the candidate next to the editor."),
+    { ...say(textSegs, x.sent - 3, x.reply - 1, "Should I aim for O(n) time here?"), speaker: "candidate" },
+    say(textSegs, x.reply - 1, x.end, "The agent answers in real time (streamed), without giving the solution away."),
+  ],
 };
 
 // ---- Scene 8: the avatar, coding question --------------------------------------------------------
@@ -211,7 +218,9 @@ export const OWNER: Shot = {
 
 // README GIF: silent, short slices of the same takes.
 export const GIF_SHOTS: Shot[] = [
-  { ...AVATAR_CODE, name: "gifAvatar", segments: [{ from: a.sp0.from, to: a.sp0.from + 4 }], cams: [cam(0, FULL)], cues: [], audio: undefined },
+  { ...TEXT_AI, name: "gifChat", segments: [{ from: x.sent - 3, to: x.sent + 0.5, speed: 1.5 }, { from: x.reply - 0.5, to: x.end, speed: 0.6 }], cams: [cam(0, CHAT)], cues: [] },
+  { ...AVATAR_CODE, name: "gifAvatar", segments: [{ from: a.sp0.from, to: a.sp0.from + 3 }], cams: [cam(0, FULL)], cues: [], audio: undefined },
+  { ...AVATAR_CODE, name: "gifCode", segments: [{ from: a.coding, to: a.run + 1.5, speed: 3 }], cams: [cam(0, CODE)], cues: [], audio: undefined },
   { ...AVATAR_DESIGN, name: "gifDesign", segments: [{ from: a.drawing, to: a.drawn, speed: 9 }], cams: [cam(0, BOARD)], cues: [], audio: undefined },
   { ...OWNER, name: "gifReport", segments: [{ from: o.report, to: o.report + 3.5 }], cues: [] },
 ];

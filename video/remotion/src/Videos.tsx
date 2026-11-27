@@ -25,11 +25,11 @@ const INTERVIEW: Item[] = [
   { name: "Outro", seconds: 6, render: () => <Outro /> },
 ];
 
-// LinkedIn: no room / text-mode / Hebrew shots; the avatar's speech cannot be sped up.
+// LinkedIn: no room / Hebrew shots; the avatar's speech cannot be sped up.
 const LINKEDIN: Item[] = [
   { name: "Intro", seconds: 5, render: () => <Intro portrait /> },
   { name: "Architecture", seconds: 10, render: () => <Architecture portrait /> },
-  ...[CREATE, AVATAR_CODE, AVATAR_DESIGN, OWNER].map(portrait),
+  ...[CREATE, TEXT_AI, AVATAR_CODE, AVATAR_DESIGN, OWNER].map(portrait),
   { name: "Outro", seconds: 5, render: () => <Outro portrait /> },
 ];
 
