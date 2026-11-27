@@ -36,6 +36,12 @@ node -e "import('./lib/speech.mjs').then(m => ['avatarInterview','avatarHebrew']
   (`delete from ai_practice_sessions where "interviewId" = '<id>'`) and its saved code
   (`update interviews set "codeSnapshot" = null where id = '<id>'`).
 - The sandbox ends an avatar session after ~60 s; the scenarios reconnect between exchanges.
+- The page's recorder writes nothing while no avatar is connected, so the m4a loses those gaps
+  and every reply plays early. After `annotateSpeech`, move each reply back to the second its
+  text appears in the clip (the panel switches to "The interviewer is speaking…"):
+  `node -e "import('./lib/realign.mjs').then(m => m.realignAudio('../remotion/public/clips', 'avatarInterview', [25.75, 96.75, 197.5]))"`
+  (one anchor per speech interval; the original audio is kept as `.orig.m4a`, the recorded
+  intervals as `speechRecorded`, so it can be run again).
 - Clips, audio and `state.json` are gitignored. When done: `node cleanup.mjs ../remotion/public/clips`.
 
 ## 2. Edit and render (`remotion/`)
