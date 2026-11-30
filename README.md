@@ -117,6 +117,9 @@ cd backend && npm run dev      # http://localhost:3000
 cd frontend && npm run dev     # http://localhost:5173
 ```
 
+`CLIENT_URL` in `backend/.env` must be the frontend's real address (the backend's CORS only accepts that
+origin), and `VITE_API_URL` the backend's. If you change a port, change it on both sides.
+
 ### 5. Tests
 
 ```bash
