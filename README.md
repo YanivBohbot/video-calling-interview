@@ -41,13 +41,16 @@ recordings of the app: see [`video/`](video/README.md).
 
 ---
 
-## How It Works
+## Features
 
-- **AI question generator**: a LangGraph workflow (planner → researcher → drafter → validator → human approval) grounded on LeetCode's GraphQL API
-- **AI interviewer**: a LangChain `createAgent` agent with tools to present a question, read and run the candidate's code, read the whiteboard (vision model) and end the session
-- **Avatar**: LiveAvatar (HeyGen) is only the voice and face; the same interviewer agent decides what it says
-- **Coach report**: a second agent with a structured output; it keeps only tests that really ran on the candidate's code
-- **Live room**: Stream.io video, Monaco editor synced over Socket.io, tldraw whiteboard, code executed by a self-hosted Piston
+- **Dashboard and scheduling**: interviews, stats, recent activity; company, role and interview language (English / Hebrew)
+- **AI question generator**: a LangGraph workflow (planner → researcher → drafter → validator → human approval) drafts coding and system-design questions grounded on real LeetCode problems
+- **Live interview room**: video call (Stream.io), collaborative Monaco editor synced over Socket.io, tldraw whiteboard, code runs on a self-hosted Piston
+- **Private invite links**: the candidate joins with a link, no account needed
+- **AI interviewer (text chat)**: a LangChain agent asks the interview's question, chats with the candidate next to the editor, reads and runs their code
+- **AI avatar interviewer**: the same agent speaks through a LiveAvatar avatar when the interviewer is away; it reads the whiteboard with a vision model to discuss the candidate's architecture
+- **Coach report**: a second agent writes the interviewer's report (strengths, weaknesses, complexity) and keeps only tests that really ran
+- **Guest mode**: try everything without an account
 
 ---
 
