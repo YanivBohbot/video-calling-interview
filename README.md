@@ -9,7 +9,7 @@ whiteboard, plus GenAI agents that write the questions, interview the candidate 
 or as a talking avatar, in English or Hebrew), read their code and their system-design diagram,
 and write the interviewer's report.
 
-The presentation videos (3:50 16:9 and 3:00 LinkedIn cut) are built with Remotion from real
+The presentation videos (3:50 16:9 and 3:17 LinkedIn cut) are built with Remotion from real
 recordings of the app: see [`video/`](video/README.md).
 
 ---
