@@ -19,7 +19,7 @@ recordings of the app: see [`video/`](video/README.md).
 ### As the interviewer
 
 - **Schedule an interview**: the candidate, role, company, type, duration, date and language (English or Hebrew). The dashboard lists upcoming interviews, stats and recent activity.
-- **Generate the questions with AI**: one click drafts coding, system-design and behavioral questions for the role, each one based on a real LeetCode problem with a link to it. You keep, edit or delete each question before saving.
+- **Generate the questions with AI**: one click drafts coding, system-design and behavioral questions for the role; the coding ones are based on real LeetCode problems, with a link to each. You keep, edit or delete each question before saving.
 - **Invite the candidate**: create a private link and send it. The candidate needs no account, and the link stops working once the interview is completed, cancelled or deleted.
 - **Run the interview live**: talk over video, write code together in the shared editor, run it with the **Run** button (JavaScript, TypeScript, Python, Java, C++), and draw architectures on the whiteboard.
 - **Ask your questions one at a time**: pick a question in the **Questions** menu and press **Ask**. It appears at the top of the candidate's screen, and the room switches to the editor or the whiteboard as needed.
@@ -30,8 +30,10 @@ recordings of the app: see [`video/`](video/README.md).
 
 - **Join from the invite link**: no sign-up. The room opens with the video call, the editor and the whiteboard.
 - **Take the interview with the AI interviewer**, either:
-  - **in a text chat** next to the editor: it asks the questions, answers yours, reads your code and runs it, and gives hints without handing out the solution; or
-  - **with a talking avatar**, offered when the interviewer is away: it asks the questions out loud and listens through your microphone (you can also type), and it looks at your whiteboard diagram to discuss your architecture.
+  - **in a text chat** next to the editor; or
+  - **with a talking avatar**, offered when the interviewer is away: it asks the questions out loud and listens through your microphone (you can also type).
+
+  Either way, it asks the questions, answers yours, reads and runs your code, looks at your whiteboard diagram to discuss your architecture, and gives hints without handing out the solution.
 
 ### Without an account
 
