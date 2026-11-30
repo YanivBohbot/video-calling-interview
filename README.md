@@ -4,33 +4,48 @@ Technical interviews, run by an AI interviewer when you can't be there.
 
 ![TalentIQ demo](docs/media/talentiq-demo.gif)
 
-A full-stack platform for technical interviews: a video call with a shared code editor and a
-whiteboard, plus GenAI agents that write the questions, interview the candidate (in a text chat
-or as a talking avatar, in English or Hebrew), read their code and their system-design diagram,
-and write the interviewer's report.
+TalentIQ is a platform for running technical interviews online. The interviewer and the
+candidate meet in one room with a video call, a shared code editor and a whiteboard. When the
+interviewer can't be there, an AI interviewer runs the interview in their place and leaves them
+a written report.
 
 The presentation videos (3:50 16:9 and 3:17 LinkedIn cut) are built with Remotion from real
 recordings of the app: see [`video/`](video/README.md).
 
 ---
 
-## Features
+## What You Can Do
 
-- **Dashboard and scheduling**: interviews, stats, recent activity; company, role and interview language (English / Hebrew)
-- **AI question generator**: a LangGraph workflow (planner → researcher → drafter → validator → human approval) drafts coding and system-design questions grounded on real LeetCode problems
-- **Live interview room**: video call (Stream.io), collaborative Monaco editor synced over Socket.io, tldraw whiteboard, code runs on a self-hosted Piston
-- **Private invite links**: the candidate joins with a link, no account needed
-- **AI interviewer (text chat)**: a LangChain agent asks the interview's question, chats with the candidate next to the editor, reads and runs their code
-- **AI avatar interviewer**: the same agent speaks through a LiveAvatar avatar when the interviewer is away; it reads the whiteboard with a vision model to discuss the candidate's architecture
-- **Coach report**: a second agent writes the interviewer's report (strengths, weaknesses, complexity) and keeps only tests that really ran
-- **Guest mode**: try everything without an account
+### As the interviewer
+
+- **Schedule an interview**: the candidate, role, company, type, duration, date and language (English or Hebrew). The dashboard lists upcoming interviews, stats and recent activity.
+- **Generate the questions with AI**: one click drafts coding, system-design and behavioral questions for the role, each one based on a real LeetCode problem with a link to it. You keep, edit or delete each question before saving.
+- **Invite the candidate**: create a private link and send it. The candidate needs no account, and the link stops working once the interview is completed, cancelled or deleted.
+- **Run the interview live**: talk over video, write code together in the shared editor, run it with the **Run** button (JavaScript, TypeScript, Python, Java, C++), and draw architectures on the whiteboard.
+- **Ask your questions one at a time**: pick a question in the **Questions** menu and press **Ask**. It appears at the top of the candidate's screen, and the room switches to the editor or the whiteboard as needed.
+- **Let the AI interview for you**: tick *"The AI interviewer may run this interview if I'm not there"* when you schedule it. You can join at any time to follow the conversation live, or end the AI session.
+- **Read the report**: when the session ends, you get a report with a summary, strengths, weaknesses, the complexity of the code, the tests that were really run on it, and topics to follow up on.
+
+### As the candidate
+
+- **Join from the invite link**: no sign-up. The room opens with the video call, the editor and the whiteboard.
+- **Take the interview with the AI interviewer**, either:
+  - **in a text chat** next to the editor: it asks the questions, answers yours, reads your code and runs it, and gives hints without handing out the solution; or
+  - **with a talking avatar**, offered when the interviewer is away: it asks the questions out loud and listens through your microphone (you can also type), and it looks at your whiteboard diagram to discuss your architecture.
+
+### Without an account
+
+- **Continue as Guest** on the sign-in page opens the whole app on a shared demo account (it cannot delete interviews; AI generation is limited to 5 per hour across all guests).
 
 ---
 
-## Try It Without an Account
+## How It Works
 
-On the sign-in page, click **Continue as Guest** to enter the app with the shared demo account
-(it cannot delete interviews; AI generation is limited to 5 per hour across all guests).
+- **AI question generator**: a LangGraph workflow (planner → researcher → drafter → validator → human approval) grounded on LeetCode's GraphQL API
+- **AI interviewer**: a LangChain `createAgent` agent with tools to present a question, read and run the candidate's code, read the whiteboard (vision model) and end the session
+- **Avatar**: LiveAvatar (HeyGen) is only the voice and face; the same interviewer agent decides what it says
+- **Coach report**: a second agent with a structured output; it keeps only tests that really ran on the candidate's code
+- **Live room**: Stream.io video, Monaco editor synced over Socket.io, tldraw whiteboard, code executed by a self-hosted Piston
 
 ---
 
